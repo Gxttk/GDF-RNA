@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python virtual environments
+venv/
+env/
+.venv/
+
+# Temporary files
+*.tmp
+*.log
+_fix_scripts.py
+_make_nb2.py
+
+# Model optimizer states (not needed for inference)
+optimizer.pt
+trainer_state.json
+
+# Training checkpoints (keep only final adapter)
+bert_checkpoints/
+
+# TensorBoard logs
+runs/
+*/runs/
+
+# DNABERT-2 local copy (auto-downloaded from HuggingFace)
+DNABERT-2-local/
+
+# Results directory (if generated locally)
+results/

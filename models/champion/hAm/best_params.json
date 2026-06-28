@@ -1,0 +1,9 @@
+{
+    "lora_r": 8,
+    "lora_lr": 0.00014968564375538704,
+    "cnn_dropout": 0.3,
+    "cnn_out_dim": 64,
+    "cnn_lr": 0.00017816469234164647,
+    "fusion_hidden_dim": 256,
+    "fusion_lr": 0.0002550307600237871
+}
