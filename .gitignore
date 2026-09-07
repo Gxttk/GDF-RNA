@@ -1,50 +1,37 @@
 # Python
 __pycache__/
 *.py[cod]
-*.so
 *.egg-info/
-dist/
-build/
-.eggs/
-
-# Jupyter
 .ipynb_checkpoints/
-*.ipynb_checkpoints
 
 # IDE
 .idea/
 .vscode/
-*.swp
-*.swo
+
+# Large base model (download separately, see DNABERT-2-local/README.md)
+DNABERT-2-local/pytorch_model.bin
+DNABERT-2-local/*.bin
+
+# Model checkpoints (regenerate via training scripts)
+results/5fold_cv/
+results/5fold_cv_clean/
+models/5fold_cv/
+*.pt
+*.bin
+!adapter_model.bin
+
+# Prediction arrays (large)
+reevaluate_clean/*_preds.npz
 
 # OS
-.DS_Store
 Thumbs.db
+.DS_Store
 
-# Python virtual environments
-venv/
-env/
-.venv/
-
-# Temporary files
-*.tmp
-*.log
-_fix_scripts.py
-_make_nb2.py
-
-# Model optimizer states (not needed for inference)
-optimizer.pt
-trainer_state.json
-
-# Training checkpoints (keep only final adapter)
-bert_checkpoints/
-
-# TensorBoard logs
-runs/
-*/runs/
-
-# DNABERT-2 local copy (auto-downloaded from HuggingFace)
-DNABERT-2-local/
-
-# Results directory (if generated locally)
-results/
+# Temporary / development files
+*_REPORT.txt
+test_env.py
+fix_*.py
+update_*.py
+check_*.py
+combine_*.py
+pilot_*.py

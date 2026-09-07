@@ -9,8 +9,8 @@ from transformers import __version__ as transformers_version
 from packaging import version
 from peft import LoraConfig, get_peft_model, PeftModel
 
-from gdf_rna.utils import matrix2
-from gdf_rna.data_utils import CNNDataset, GatedRemixDataset
+from utils import matrix2
+from data_utils import CNNDataset, GatedRemixDataset
 
 
 def compute_metrics(eval_pred):

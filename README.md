@@ -1,90 +1,105 @@
-# GDF-RNA: Gated Dual-Feature Fusion for RNA Modification Prediction
+# GDF-RNA: A Gated Dual-Feature Fusion Framework with LoRA-Adapted DNABERT-2 for Predicting 12 RNA Modification Types
 
-**GDF-RNA** is a deep learning framework for predicting RNA modification sites from sequence. It integrates two complementary feature streams — a 1D-CNN capturing local nucleotide motifs and DNABERT-2 capturing global semantic context — through a gated fusion network.
+**GDF-RNA** is a deep learning framework for predicting RNA modification sites from sequence. It integrates two complementary feature streams — a multi-branch residual 1D-CNN capturing local physicochemical motifs and DNABERT-2 (fine-tuned via Low-Rank Adaptation) capturing global semantic context — through a feature-wise gated fusion network.
 
 ## Key Features
 
-- **Dual-branch architecture**: 1D-CNN (local motif) + DNABERT-2 (global context) with learned gating
-- **12 RNA modifications**: m6A, m5C, Am, Cm, Gm, Tm, m5U, m1A, m6Am, m7G, A-to-I, Pseudouridine
-- **High accuracy**: AUC > 0.96 on well-conserved modifications
-- **Interpretability suite**: gradient attribution, DeepLIFT, gating analysis, in silico mutagenesis, STREME motif discovery
-- **Cross-species generalization**: validated on mouse datasets
+- **Dual-branch architecture**: multi-branch residual CNN (one-hot, NCP, EIIP, ENAC encodings) + LoRA-adapted DNABERT-2 with learned feature-wise gating
+- **12 RNA modifications**: m6A, m5C, Am, Cm, Gm, Tm, m5U, m1A, m6Am, m7G, AtoI, Pseudouridine
+- **Parameter-efficient fine-tuning**: LoRA reduces trainable parameters while preserving pre-trained representations
+- **Comprehensive ablation**: BERT-only, CNN-only, Concat-only, Frozen backbone, Full fine-tuning, and full GDF-RNA
+- **Interpretability suite**: gradient attribution, DeepLIFT + SmoothGrad, in silico saturation mutagenesis (ISM), STREME de novo motif discovery
+- **Statistical rigor**: bootstrap 95% confidence intervals, learned gate vs. fixed 0.5/0.5 fusion comparison
+- **Cross-species generalization**: zero-shot validation on independent mouse datasets
 
 ## Installation
 
 ```bash
-git clone https://github.com/your-username/GDF-RNA.git
+git clone https://github.com/Gxttk/GDF-RNA.git
 cd GDF-RNA
 pip install -r requirements.txt
 ```
 
-DNABERT-2 will be automatically downloaded from HuggingFace on first use.
+DNABERT-2 weights are loaded from the local `DNABERT-2-local/` directory (see `DNABERT-2-local/README.md` for download instructions).
 
 ## Quick Start
 
 ### Prediction with pre-trained models
 
 ```python
-# See example/01_predict.ipynb for a complete walkthrough
 from gdf_rna import models, utils, train_eval
 ```
 
-Or run the notebook:
-
-```bash
-jupyter notebook example/01_predict.ipynb
-```
+See `example/01_predict.ipynb` for a complete walkthrough.
 
 ### Training from scratch
 
 ```bash
-jupyter notebook example/02_train_and_eval.ipynb
+# 5-fold cross-validation on cleaned data
+python retrain_5fold_clean.py
+
+# Independent test set evaluation with bootstrap CI
+python evaluate_5fold_ensemble_clean.py
+
+# Frozen / Full fine-tuning ablation
+python run_ablation_frozen_fullft.py
+
+# BERT-only / CNN-only / Concat-only ablation
+python run_ablation_variants_clean.py
 ```
 
-Or run the 5-fold CV script:
+### Interpretability analysis
 
 ```bash
-python scripts/train/run_5fold_cv.py
+# DeepLIFT, ISM, global ISM (see interpretability_clean/ for details)
+cd interpretability_clean
+run_all.bat   # Windows
+# or: bash run_all.sh  # Linux
 ```
 
 ## Repository Structure
 
 ```
 GDF-RNA/
-├── gdf_rna/              # Core Python package
-│   ├── models.py          # DNABERT2Classifier, CustomModel, GatedFusionNet
-│   ├── data_utils.py      # Dataset classes, feature extraction
-│   ├── utils.py           # FASTA I/O, evaluation metrics
-│   └── train_eval.py      # Training loops for BERT, CNN, Fusion
-├── scripts/               # Executable scripts
-│   ├── train/             # Training pipelines
-│   ├── evaluate/          # Model evaluation
-│   ├── interpretability/  # Attribution & analysis
-│   └── motif/             # Motif discovery
-├── example/               # Jupyter notebooks
-├── dataset/               # Training FASTA + independent test CSVs
-├── models/                # Pre-trained weights (Git LFS)
-│   ├── 5fold_cv/          # 5-fold cross-validation models
-│   └── champion/          # Best hyperparameter models
-└── summary_tables/        # Performance metrics (CSV)
+├── models.py                    # DNABERT2Classifier, CustomModel, GatedFusionNet
+├── data_utils.py                # Dataset classes, feature extraction
+├── utils.py                     # FASTA I/O, evaluation metrics
+├── train_eval.py                # Training loops for BERT, CNN, Fusion
+├── prepare_clean_data.py        # CD-HIT-EST-2D homology filtering
+├── retrain_5fold_clean.py       # 5-fold CV on cleaned data
+├── evaluate_5fold_ensemble_clean.py  # Independent test evaluation
+├── run_ablation_frozen_fullft.py     # Frozen / FullFT ablation
+├── run_ablation_variants_clean.py    # BERT/CNN/Concat ablation
+├── reevaluate_clean_models.py   # Bootstrap CI + gated vs fixed
+├── interpretability_clean/      # DeepLIFT, ISM, global ISM scripts
+├── DNABERT-2-local/             # Local DNABERT-2 weights
+├── dataset/                     # Training FASTA + independent test CSVs
+├── models/                      # Pre-trained 5-fold weights
+├── results/                     # Ablation and evaluation results
+├── summary_tables/              # Performance metrics (CSV)
+└── example/                     # Jupyter notebooks
 ```
 
 ## Supported Modifications
 
-| Modification | Key | AUC (5-fold CV) |
-|-------------|-----|-----------------|
-| N6-methyladenosine | m6A | 0.906 |
-| 5-methylcytosine | m5C | 0.932 |
-| 2'-O-methyladenosine | Am | 0.967 |
-| 2'-O-methylcytidine | Cm | 0.959 |
-| 2'-O-methylguanosine | Gm | 0.968 |
-| 2'-O-methyluridine | Tm | 0.936 |
-| 5-methyluridine | m5U | 0.965 |
-| N1-methyladenosine | m1A | 0.956 |
-| N6,2'-O-dimethyladenosine | m6Am | 0.950 |
-| 7-methylguanosine | m7G | 0.761 |
-| Adenosine-to-Inosine | A-to-I | 0.836 |
-| Pseudouridine | Psi | 0.857 |
+| Modification | Key | 5-Fold CV AUC | Independent Test AUC |
+|-------------|-----|---------------|---------------------|
+| N6-methyladenosine | m6A | 0.906 | 0.886 |
+| 5-methylcytosine | m5C | 0.934 | 0.964 |
+| 2'-O-methyladenosine | Am | 0.963 | 0.958 |
+| 2'-O-methylcytidine | Cm | 0.956 | 0.973 |
+| 2'-O-methylguanosine | Gm | 0.970 | 0.962 |
+| 2'-O-methyluridine | Tm | 0.931 | 0.980 |
+| 5-methyluridine | m5U | 0.969 | 0.994 |
+| N1-methyladenosine | m1A | 0.956 | 0.961 |
+| N6,2'-O-dimethyladenosine | m6Am | 0.949 | 0.964 |
+| 7-methylguanosine | m7G | 0.765 | 0.788 |
+| Adenosine-to-Inosine | AtoI | 0.835 | 0.868 |
+| Pseudouridine | Psi | 0.866 | 0.848 |
+
+## Data Processing
+
+Training sequences were dereplicated using CD-HIT-EST at 90% sequence identity. To ensure strict independence between training and test sets, CD-HIT-EST-2D was additionally applied to remove any training sequences exhibiting at least 90% identity to independent test samples. Cross-species mouse sequences were similarly filtered against human training data.
 
 ## Hardware Requirements
 
@@ -97,7 +112,9 @@ GDF-RNA/
 If you use GDF-RNA in your research, please cite:
 
 ```
-[Paper citation — to be added upon publication]
+Gao X, Jia J, Hui C, Lin Y. GDF-RNA: A Gated Dual-Feature Fusion Framework
+with LoRA-Adapted DNABERT-2 for Predicting 12 RNA Modification Types.
+Journal of Computational Biology (submitted).
 ```
 
 ## License
